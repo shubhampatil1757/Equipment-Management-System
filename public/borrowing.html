@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Borrowing - Tools Management</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Navigation bar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">Tools Management</div>
+            <ul class="nav-menu">
+                <li><a href="/">Dashboard</a></li>
+                <li><a href="/inventory">Inventory</a></li>
+                <li><a href="/borrowing" class="active">Borrowing</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Page header -->
+        <div class="page-header">
+            <h1>Borrowing Management</h1>
+            <p>Track tool borrowing and returns efficiently</p>
+        </div>
+
+        <!-- Borrow a Tool Form -->
+        <div class="card">
+            <div class="card-header">
+                <h2>Borrow a Tool</h2>
+            </div>
+            <div class="card-body">
+                <form id="borrowForm">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Select Tool *</label>
+                            <select id="borrowTool" required>
+                                <option value="">Choose a tool...</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Borrower Name *</label>
+                            <input type="text" id="borrowerName" required placeholder="Enter borrower name">
+                        </div>
+                        <div class="form-group">
+                            <label>Contact Number/Email</label>
+                            <input type="text" id="borrowerContact" placeholder="Phone or email">
+                        </div>
+                        <div class="form-group">
+                            <label>Expected Return Date *</label>
+                            <input type="date" id="expectedReturnDate" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Notes</label>
+                        <textarea id="borrowNotes" placeholder="Any special notes or conditions..."></textarea>
+                    </div>
+                    <button type="submit" class="btn-primary">Borrow Tool</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="borrowing-filters">
+            <button class="filter-btn active" onclick="filterRecords('all')">All Records</button>
+            <button class="filter-btn" onclick="filterRecords('Borrowed')">Active Loans</button>
+            <button class="filter-btn" onclick="filterRecords('Returned')">Returned</button>
+        </div>
+
+        <!-- Borrowing Records Table -->
+        <div class="card">
+            <div class="card-header">
+                <h2>Borrowing Records</h2>
+                <input type="text" id="searchRecords" class="search-input" placeholder="Search records...">
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Tool</th>
+                                <th>Borrower</th>
+                                <th>Contact</th>
+                                <th>Borrowed Date</th>
+                                <th>Expected Return</th>
+                                <th>Actual Return</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="borrowingTable"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let allRecords = [];
+        let currentFilter = 'all';
+
+        async function loadTools() {
+            try {
+                const res = await fetch('/api/tools');
+                const tools = await res.json();
+                
+                const select = document.getElementById('borrowTool');
+                const availableTools = tools.filter(t => t.status === 'Available');
+                
+                select.innerHTML = '<option value="">Choose a tool...</option>' + 
+                    availableTools.map(t => `
+                        <option value="${t.id}">
+                            ${t.name}${t.category_name ? ' - ' + t.category_name : ''} 
+                            (Qty: ${t.quantity})
+                        </option>
+                    `).join('');
+
+                if (availableTools.length === 0) {
+                    select.innerHTML = '<option value="">No tools available for borrowing</option>';
+                }
+            } catch (err) {
+                console.error('Error loading tools:', err);
+            }
+        }
+
+        async function loadBorrowingRecords() {
+            try {
+                const res = await fetch('/api/borrowing');
+                allRecords = await res.json();
+                renderRecords(allRecords);
+            } catch (err) {
+                console.error('Error loading records:', err);
+            }
+        }
+
+        function renderRecords(records) {
+            let filtered = records;
+            
+            if (currentFilter !== 'all') {
+                filtered = records.filter(r => r.status === currentFilter);
+            }
+
+            const tbody = document.getElementById('borrowingTable');
+            tbody.innerHTML = filtered.length ? filtered.map(r => {
+                const borrowDate = new Date(r.borrow_date).toLocaleDateString();
+                const expectedReturn = new Date(r.expected_return_date).toLocaleDateString();
+                const actualReturn = r.actual_return_date ? new Date(r.actual_return_date).toLocaleDateString() : '-';
+                const isOverdue = r.status === 'Borrowed' && new Date(r.expected_return_date) < new Date();
+                
+                return `
+                    <tr class="${isOverdue ? 'overdue' : ''}">
+                        <td>${r.id}</td>
+                        <td><strong>${r.tool_name}</strong></td>
+                        <td>${r.borrower_name}</td>
+                        <td>${r.borrower_contact || '-'}</td>
+                        <td>${borrowDate}</td>
+                        <td>${expectedReturn}</td>
+                        <td>${actualReturn}</td>
+                        <td><span class="badge badge-${r.status.toLowerCase()}">${r.status}</span></td>
+                        <td>
+                            <div class="actions">
+                                ${r.status === 'Borrowed' ? `
+                                    <button class="btn-small btn-success" onclick="returnTool(${r.id})">Return</button>
+                                ` : ''}
+                                <button class="btn-small btn-danger" onclick="deleteRecord(${r.id})">Delete</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('') : '<tr><td colspan="9" class="empty-state">No borrowing records found</td></tr>';
+        }
+
+        function filterRecords(status) {
+            currentFilter = status;
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            renderRecords(allRecords);
+        }
+
+        document.getElementById('searchRecords').addEventListener('input', (e) => {
+            const search = e.target.value.toLowerCase();
+            const filtered = allRecords.filter(r => 
+                r.tool_name.toLowerCase().includes(search) || 
+                r.borrower_name.toLowerCase().includes(search) ||
+                (r.borrower_contact && r.borrower_contact.toLowerCase().includes(search))
+            );
+            renderRecords(filtered);
+        });
+
+        document.getElementById('borrowForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const expectedDate = document.getElementById('expectedReturnDate').value;
+            if (new Date(expectedDate) < new Date()) {
+                alert('Expected return date cannot be in the past.');
+                return;
+            }
+
+            try {
+                await fetch('/api/borrowing', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        tool_id: document.getElementById('borrowTool').value,
+                        borrower_name: document.getElementById('borrowerName').value,
+                        borrower_contact: document.getElementById('borrowerContact').value,
+                        expected_return_date: expectedDate,
+                        notes: document.getElementById('borrowNotes').value
+                    })
+                });
+                e.target.reset();
+                loadTools();
+                loadBorrowingRecords();
+                alert('Tool borrowed successfully.');
+            } catch (err) {
+                alert('Error borrowing tool. Please try again.');
+            }
+        });
+
+        async function returnTool(id) {
+            if (!confirm('Mark this tool as returned?')) return;
+            try {
+                await fetch(`/api/borrowing/${id}/return`, { method: 'PUT' });
+                loadTools();
+                loadBorrowingRecords();
+                alert('Tool returned successfully.');
+            } catch (err) {
+                alert('Error returning tool. Please try again.');
+            }
+        }
+
+        async function deleteRecord(id) {
+            if (!confirm('Are you sure you want to delete this record?')) return;
+            try {
+                await fetch(`/api/borrowing/${id}`, { method: 'DELETE' });
+                loadBorrowingRecords();
+                alert('Record deleted successfully.');
+            } catch (err) {
+                alert('Error deleting record. Please try again.');
+            }
+        }
+
+        // Set minimum date to today
+        document.getElementById('expectedReturnDate').min = new Date().toISOString().split('T')[0];
+
+        loadTools();
+        loadBorrowingRecords();
+    </script>
+</body>
+</html>

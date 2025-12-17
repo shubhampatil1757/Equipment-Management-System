@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Tools Management</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Navigation bar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">Tools Management</div>
+            <ul class="nav-menu">
+                <li><a href="/" class="active">Dashboard</a></li>
+                <li><a href="/inventory">Inventory</a></li>
+                <li><a href="/borrowing">Borrowing</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Main container -->
+    <div class="container">
+        <!-- Page header -->
+        <div class="page-header">
+            <h1>Dashboard Overview</h1>
+            <p>Welcome to your Tools Management System</p>
+        </div>
+
+        <!-- Statistics cards -->
+        <div class="stats-grid">
+            <div class="stat-card blue">
+                <div class="stat-content">
+                    <div class="stat-number" id="totalTools">0</div>
+                    <div class="stat-label">Total Tools</div>
+                </div>
+            </div>
+
+            <div class="stat-card green">
+                <div class="stat-content">
+                    <div class="stat-number" id="availableTools">0</div>
+                    <div class="stat-label">Currently Available</div>
+                </div>
+            </div>
+
+            <div class="stat-card orange">
+                <div class="stat-content">
+                    <div class="stat-number" id="borrowedTools">0</div>
+                    <div class="stat-label">Borrowed Tools</div>
+                </div>
+            </div>
+
+            <div class="stat-card purple">
+                <div class="stat-content">
+                    <div class="stat-number" id="activeLoans">0</div>
+                    <div class="stat-label">Active Loans</div>
+                </div>
+            </div>
+
+            <div class="stat-card red">
+                <div class="stat-content">
+                    <div class="stat-number" id="totalCategories">0</div>
+                    <div class="stat-label">Categories</div>
+                </div>
+            </div>
+
+            <div class="stat-card teal">
+                <div class="stat-content">
+                    <div class="stat-number" id="totalValue">₹0</div>
+                    <div class="stat-label">Total Inventory Value</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard grids -->
+        <div class="dashboard-grid">
+            <!-- Recent activity card -->
+            <div class="card">
+                <div class="card-header">
+                    <h2>Recent Activity</h2>
+                </div>
+                <div class="card-body">
+                    <div id="recentActivity" class="activity-list">
+                        <!-- Recent activity items will be loaded here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick actions card -->
+            <div class="card">
+                <div class="card-header">
+                    <h2>Quick Actions</h2>
+                </div>
+                <div class="card-body">
+                    <div class="quick-actions">
+                        <a href="/inventory" class="action-btn">
+                            <div>
+                                <div class="action-title">Add New Tool</div>
+                                <div class="action-desc">Add new tools to the inventory</div>
+                            </div>
+                        </a>
+                        <a href="/borrowing" class="action-btn">
+                            <div>
+                                <div class="action-title">Borrow Tool</div>
+                                <div class="action-desc">Issue a tool to a borrower</div>
+                            </div>
+                        </a>
+                        <a href="/borrowing" class="action-btn">
+                            <div>
+                                <div class="action-title">Return Tool</div>
+                                <div class="action-desc">Process returned tools</div>
+                            </div>
+                        </a>
+                        <a href="/inventory" class="action-btn">
+                            <div>
+                                <div class="action-title">View Inventory</div>
+                                <div class="action-desc">Browse all tools in the system</div>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script>
+        // Load dashboard statistics
+        async function loadStats() {
+            try {
+                const res = await fetch('/api/stats');
+                const stats = await res.json();
+
+                document.getElementById('totalTools').textContent = stats.totalTools;
+                document.getElementById('availableTools').textContent = stats.availableTools;
+                document.getElementById('borrowedTools').textContent = stats.borrowedTools;
+                document.getElementById('activeLoans').textContent = stats.activeLoans;
+                document.getElementById('totalCategories').textContent = stats.totalCategories;
+                document.getElementById('totalValue').textContent = '₹' + stats.totalValue.toFixed(2);
+            } catch (err) {
+                console.error('Error loading stats:', err);
+            }
+        }
+
+        // Load recent borrowing activity
+        async function loadRecentActivity() {
+            try {
+                const res = await fetch('/api/recent-activity');
+                const activities = await res.json();
+                const container = document.getElementById('recentActivity');
+
+                if (activities.length === 0) {
+                    container.innerHTML = '<div class="empty-state">No recent activity</div>';
+                    return;
+                }
+
+                container.innerHTML = activities.map(a => `
+                    <div class="activity-item">
+                        <div class="activity-details">
+                            <div class="activity-title">
+                                <strong>${a.borrower_name}</strong> ${a.status === 'Borrowed' ? 'borrowed' : 'returned'} 
+                                <strong>${a.tool_name}</strong>
+                            </div>
+                            <div class="activity-time">${new Date(a.borrow_date).toLocaleString()}</div>
+                        </div>
+                        <span class="badge badge-${a.status.toLowerCase()}">${a.status}</span>
+                    </div>
+                `).join('');
+            } catch (err) {
+                console.error('Error loading activity:', err);
+            }
+        }
+
+        // Initial load
+        loadStats();
+        loadRecentActivity();
+
+        // Auto-refresh stats every 30 seconds
+        setInterval(loadStats, 30000);
+    </script>
+</body>
+</html>

@@ -289,3 +289,42 @@ tr:hover {
         grid-template-columns: 1fr;
     }
 }
+
+/* TAB CONTENT */
+.tab-content {
+    display: none;
+}
+
+.tab-content.active {
+    display: block;
+}
+
+/* BORROWING FILTERS */
+.borrowing-filters {
+    display: flex;
+    gap: 14px;
+    margin: 30px 0;
+}
+
+/* FILTER BUTTONS */
+.filter-btn {
+    padding: 12px 22px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text-muted);
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+.filter-btn:hover {
+    background: rgba(255, 255, 255, 0.12);
+    color: white;
+}
+
+.filter-btn.active {
+    background: linear-gradient(135deg, var(--accent), var(--accent-alt));
+    color: #0f1220;
+    border-color: transparent;
+}

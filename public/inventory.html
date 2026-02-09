@@ -95,7 +95,7 @@
                         <table>
                             <thead>
                                 <tr>
-                                    <th>ID</th>
+                                    <th>Tool</th>
                                     <th>Name</th>
                                     <th>Category</th>
                                     <th>Quantity</th>
@@ -160,6 +160,7 @@
         let allTools = [];
 
         function switchTab(tab) {
+            const e=window.event;
             document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
             document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
             

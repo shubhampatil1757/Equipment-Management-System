@@ -3,14 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Inventory - Tools Management</title>
+    <title>Inventory - Equipment Management</title>
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
     <!-- Navigation bar -->
     <nav class="navbar">
         <div class="nav-container">
-            <div class="nav-brand">Tools Management</div>
+            <div class="nav-brand">Equipment Management</div>
             <ul class="nav-menu">
                 <li><a href="/">Dashboard</a></li>
                 <li><a href="/inventory" class="active">Inventory</a></li>
@@ -22,13 +22,13 @@
     <div class="container">
         <!-- Page header -->
         <div class="page-header">
-            <h1>Tools Inventory</h1>
-            <p>Manage your tools and categories efficiently</p>
+            <h1>Equipment Inventory</h1>
+            <p>Manage your equipment and categories efficiently</p>
         </div>
 
         <!-- Tabs -->
         <div class="tabs">
-            <button class="tab active" onclick="switchTab('tools')">Tools</button>
+            <button class="tab active" onclick="switchTab('tools')">Equipment</button>
             <button class="tab" onclick="switchTab('categories')">Categories</button>
         </div>
 
@@ -36,13 +36,13 @@
         <div id="tools-content" class="tab-content active">
             <div class="card">
                 <div class="card-header">
-                    <h2>Add New Tool</h2>
+                    <h2>Add New Equipment</h2>
                 </div>
                 <div class="card-body">
                     <form id="toolForm">
                         <div class="form-grid">
                             <div class="form-group">
-                                <label>Tool Name *</label>
+                                <label>Equipment Name *</label>
                                 <input type="text" id="toolName" required placeholder="Enter tool name">
                             </div>
                             <div class="form-group">
@@ -80,14 +80,14 @@
                             <label>Description</label>
                             <textarea id="toolDescription" placeholder="Enter tool description..."></textarea>
                         </div>
-                        <button type="submit" class="btn-primary">Add Tool</button>
+                        <button type="submit" class="btn-primary">Add Equipment</button>
                     </form>
                 </div>
             </div>
 
             <div class="card">
                 <div class="card-header">
-                    <h2>All Tools</h2>
+                    <h2>All Equipment</h2>
                     <input type="text" id="searchTools" class="search-input" placeholder="Search tools...">
                 </div>
                 <div class="card-body">

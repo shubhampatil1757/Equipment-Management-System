@@ -3,14 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Borrowing - Tools Management</title>
+    <title>Borrowing - Equipment Management</title>
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
     <!-- Navigation bar -->
     <nav class="navbar">
         <div class="nav-container">
-            <div class="nav-brand">Tools Management</div>
+            <div class="nav-brand">Equipment Management</div>
             <ul class="nav-menu">
                 <li><a href="/">Dashboard</a></li>
                 <li><a href="/inventory">Inventory</a></li>
@@ -23,21 +23,21 @@
         <!-- Page header -->
         <div class="page-header">
             <h1>Borrowing Management</h1>
-            <p>Track tool borrowing and returns efficiently</p>
+            <p>Track equipment borrowing and returns efficiently</p>
         </div>
 
         <!-- Borrow a Tool Form -->
         <div class="card">
             <div class="card-header">
-                <h2>Borrow a Tool</h2>
+                <h2>Borrow a Equipment</h2>
             </div>
             <div class="card-body">
                 <form id="borrowForm">
                     <div class="form-grid">
                         <div class="form-group">
-                            <label>Select Tool *</label>
+                            <label>Select Equipment *</label>
                             <select id="borrowTool" required>
-                                <option value="">Choose a tool...</option>
+                                <option value="">Choose a Equipment...</option>
                             </select>
                         </div>
                         <div class="form-group">
@@ -57,7 +57,7 @@
                         <label>Notes</label>
                         <textarea id="borrowNotes" placeholder="Any special notes or conditions..."></textarea>
                     </div>
-                    <button type="submit" class="btn-primary">Borrow Tool</button>
+                    <button type="submit" class="btn-primary">Borrow Equipment</button>
                 </form>
             </div>
         </div>
@@ -81,7 +81,7 @@
                         <thead>
                             <tr>
                                 <th>ID</th>
-                                <th>Tool</th>
+                                <th>Equipment</th>
                                 <th>Borrower</th>
                                 <th>Contact</th>
                                 <th>Borrowed Date</th>
